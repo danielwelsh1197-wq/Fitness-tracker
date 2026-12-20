@@ -46,6 +46,15 @@ the Supabase service_role key (CI secret only).
   start point from the export's `.fit.gz`/`.gpx` files (needs `pip install fitparse`), geocodes,
   updates the row. Garmin rows use their own coords. Run with the export dir as the arg.
 
+## Side project: `ticket_watch/` (not fitness)
+- Hampstead Theatre returns alert for *Mother Russia*: `.github/workflows/ticket-watch.yml`
+  (cron */5) runs `python -m ticket_watch.watch`, which reads the public production page and
+  sends an ntfy push (`NTFY_TOPIC` secret) when a performance flips Sold Out → bookable. State
+  lives in the Actions cache. Setup in `ticket_watch/README.md`.
+- Never scrape `my.hampsteadtheatre.com` (the Tessitura booking site): it has Imperva bot
+  protection. Only link to it.
+- Tests: `python -m unittest ticket_watch.tests.test_watch`.
+
 ## Local env constraints (this machine)
 - Python: `~/fitness-dashboard/.venv` (system 3.9 is too old; venv built with 3.14).
   Run tests: `./.venv/bin/python -m unittest scraper.tests.test_parser scraper.tests.test_sheets scraper.tests.test_strava_export scraper.tests.test_geocode`
