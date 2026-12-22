@@ -53,6 +53,8 @@ the Supabase service_role key (CI secret only).
   lives in the Actions cache. Setup in `ticket_watch/README.md`.
 - Never scrape `my.hampsteadtheatre.com` (the Tessitura booking site): it has Imperva bot
   protection. Only link to it.
+- The production page sits behind a LiteSpeed cache that can be hours stale (caused false
+  alerts). `fetch` appends `?fresh=<epoch>` to get a fresh render; keep that.
 - Tests: `python -m unittest ticket_watch.tests.test_watch`.
 
 ## Local env constraints (this machine)

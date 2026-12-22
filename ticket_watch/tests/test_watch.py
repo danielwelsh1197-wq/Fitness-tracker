@@ -91,6 +91,18 @@ class AlertTest(unittest.TestCase):
         self.assertEqual(watch._priority("2"), 2)
 
 
+class FetchTest(unittest.TestCase):
+    def test_skips_the_theatres_page_cache_with_a_fresh_query_string(self):
+        self.assertEqual(watch.fresh_url(URL, NOW), f"{URL}?fresh={int(NOW.timestamp())}")
+        self.assertEqual(watch.fresh_url(URL + "?a=1", NOW), f"{URL}?a=1&fresh={int(NOW.timestamp())}")
+
+    def test_fetch_requests_the_fresh_url(self):
+        with mock.patch.object(watch.requests, "get") as get:
+            get.return_value.text = "<html></html>"
+            self.assertEqual(watch.fetch(URL, NOW), "<html></html>")
+        self.assertEqual(get.call_args.args[0], watch.fresh_url(URL, NOW))
+
+
 class CheckTest(unittest.TestCase):
     def run_check(self, state, html=FIXTURE, error=None):
         fetch = mock.patch.object(watch, "fetch", side_effect=error, return_value=html)

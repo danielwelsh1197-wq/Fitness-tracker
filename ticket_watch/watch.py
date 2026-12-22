@@ -148,6 +148,7 @@ def build_alert(show: str, perfs: list[Performance], page_url: str) -> dict:
     if n > MAX_LISTED:
         lines.append(f"...and {n - MAX_LISTED} more")
     lines.append("Returns go fast: tap to book.")
+    lines.append("Can't book online? Box office 020 7722 9301 (Mon-Sat 10:30-18:30).")
     actions = [
         {"action": "view", "label": f"Book {p.starts_at.day} {p.starts_at:%b %H:%M}", "url": p.booking_url}
         for p in perfs if p.booking_url
@@ -187,8 +188,18 @@ def _priority(value: str | int) -> int:
     return int(value) if value.isdigit() else _PRIORITY_NAMES.get(value, 5)
 
 
-def fetch(url: str) -> str:
-    resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=30)
+def fresh_url(url: str, now: datetime) -> str:
+    """The page URL with a query string the theatre's page cache hasn't seen.
+
+    The site serves a cached copy by default, and it can be hours old: on 22 Dec 2026 it
+    still listed two returns that had already sold, while a fresh copy listed two other
+    dates. A request-header no-cache doesn't get past it; an unseen query string does.
+    """
+    return f"{url}{'&' if '?' in url else '?'}fresh={int(now.timestamp())}"
+
+
+def fetch(url: str, now: datetime) -> str:
+    resp = requests.get(fresh_url(url, now), headers={"User-Agent": USER_AGENT}, timeout=30)
     resp.raise_for_status()
     return resp.text
 
@@ -196,7 +207,7 @@ def fetch(url: str) -> str:
 def check(url: str, show: str, state: dict, now: datetime, priority: str) -> dict:
     """One check. Returns the new state; sends alerts as a side effect."""
     try:
-        perfs = parse_performances(fetch(url), now)
+        perfs = parse_performances(fetch(url, now), now)
         if not perfs:
             raise ValueError("no performances found on the page: has its layout changed?")
     except (requests.RequestException, ValueError) as exc:

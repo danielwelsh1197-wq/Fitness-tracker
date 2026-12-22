@@ -42,7 +42,10 @@ app's urgent notifications to override Do Not Disturb in Android's settings.
 
 - GitHub often runs "every 5 minutes" schedules late, so expect 5–15 minutes between
   checks. Returns can sell within minutes, so book as soon as it buzzes.
-- The theatre's page is cached on its side, which can add a little delay too.
+- The theatre's page is cached, and the cached copy can be hours old: on 22 Dec it still
+  listed two returns that had already sold. So the watcher adds a never-seen `?fresh=…`
+  query string to get the page as the server renders it now. A link can still show nothing
+  if someone booked those seats in the minutes before you tapped.
 - The watcher reads only the public production page. The booking site
   (`my.hampsteadtheatre.com`) has bot protection, so the watcher never touches it; the
   links just open it on your phone.
