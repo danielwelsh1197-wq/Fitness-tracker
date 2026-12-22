@@ -47,13 +47,18 @@ the Supabase service_role key (CI secret only).
   updates the row. Garmin rows use their own coords. Run with the export dir as the arg.
 
 ## Side project: `ticket_watch/` (not fitness)
-- Hampstead Theatre returns alert for *Mother Russia*: `.github/workflows/ticket-watch.yml`
-  (cron */5) runs `python -m ticket_watch.watch`, which reads the public production page and
-  sends an ntfy push (`NTFY_TOPIC` secret) when a performance flips Sold Out → bookable. State
-  lives in the Actions cache. Setup in `ticket_watch/README.md`.
+- Hampstead Theatre returns alert for *Mother Russia*: `ticket_watch/Code.gs`, a **Google Apps
+  Script** the user pastes into script.google.com. Every 5 min it reads the public production
+  page and sends an ntfy push when a performance flips Sold Out → bookable (email if ntfy
+  refuses). Editing the repo copy changes nothing until the user pastes it again.
+- It replaced a GitHub Actions version: GitHub ran the `*/5` cron only 3 times in 20 hours.
+  Don't move it back.
+- The ntfy topic works like a password and this repo is public: never commit it.
 - Never scrape `my.hampsteadtheatre.com` (the Tessitura booking site): it has Imperva bot
   protection. Only link to it.
-- Tests: `python -m unittest ticket_watch.tests.test_watch`.
+- The production page sits behind a LiteSpeed cache that can be hours stale (caused false and
+  missed alerts). `readPage` adds `?fresh=<ms>` to get a fresh render; keep that.
+- Tests: `node --test ticket_watch/test/code.test.mjs`.
 
 ## Local env constraints (this machine)
 - Python: `~/fitness-dashboard/.venv` (system 3.9 is too old; venv built with 3.14).
